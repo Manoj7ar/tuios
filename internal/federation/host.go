@@ -58,9 +58,21 @@ type Host struct {
 	// sets it for its own run, so one Tailscale SSH approval covers them all.
 	// The caller owns the path and stops the master with StopSharingArgs.
 	ControlPath string
+	// Transport is how the link reaches the host: TransportSSH, the
+	// default, or TransportTRP.
+	Transport string
+	// TRPAddr is the TRP server of the host, as host or host:port. Empty
+	// takes the machine of Addr. The port defaults to the TRP port.
+	TRPAddr string
 
 	fresh bool
 }
+
+// The transports of a host link.
+const (
+	TransportSSH = "ssh"
+	TransportTRP = "trp"
+)
 
 func (h Host) connectTimeout() time.Duration {
 	if h.ConnectTimeout > 0 {
@@ -115,6 +127,15 @@ func NewTable(hosts []Host) (*Table, []error) {
 			continue
 		case strings.HasPrefix(strings.TrimSpace(h.Command), "-"):
 			problems = append(problems, errfmt.Errorf("host %q was ignored, because its command starts with a dash", name))
+			continue
+		}
+		switch t := strings.ToLower(strings.TrimSpace(h.Transport)); t {
+		case "", TransportSSH:
+			h.Transport = TransportSSH
+		case TransportTRP:
+			h.Transport = TransportTRP
+		default:
+			problems = append(problems, errfmt.Errorf("host %q was ignored, because its transport %q is not ssh or trp", name, h.Transport))
 			continue
 		}
 		if err := CheckSSHOptions(h.SSHOptions); err != nil {

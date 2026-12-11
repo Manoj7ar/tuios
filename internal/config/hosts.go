@@ -31,6 +31,13 @@ type HostConfig struct {
 	// and on this one, because the banner that carries the link can be
 	// printed by anything on the host.
 	TailscaleLogin string `toml:"tailscale_login,omitempty"`
+	// Transport is how the link reaches the host: "ssh", the default, or
+	// "trp". A trp host needs a TRP server on the host and its pin, which
+	// tuios connect keeps.
+	Transport string `toml:"transport,omitempty"`
+	// TRPAddr is the TRP server of the host, as host or host:port. Empty
+	// takes the machine of addr and port 7878.
+	TRPAddr string `toml:"trp_addr,omitempty"`
 
 	// Allow is the capabilities the machine gets, from LinkCapabilities. Nil
 	// inherits [hosts."*"] and then DefaultLinkAllow; an empty list allows

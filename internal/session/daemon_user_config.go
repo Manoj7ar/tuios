@@ -111,6 +111,8 @@ func HostsFromConfig(cfg *config.UserConfig) []federation.Host {
 			Command:        h.Command,
 			SSHOptions:     h.SSHOptions,
 			TailscaleLogin: h.TailscaleLogin,
+			Transport:      h.Transport,
+			TRPAddr:        h.TRPAddr,
 		})
 	}
 	return out

@@ -268,6 +268,7 @@ func (l *link) report() HostReport {
 	r := HostReport{
 		Host:            l.host.Name,
 		Addr:            l.host.Addr,
+		Transport:       l.host.Transport,
 		Status:          l.status,
 		Reason:          l.reason,
 		Detail:          l.detail,
@@ -403,6 +404,9 @@ func (l *link) eager() bool {
 }
 
 func (l *link) attempt(ctx context.Context) bool {
+	if l.host.Transport == TransportTRP {
+		return l.attemptStreams(ctx)
+	}
 	h := l.host
 	l.mu.Lock()
 	l.lastTry = l.opts.now()
